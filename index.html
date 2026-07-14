@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>I'm Sorry</title>
+<style>
+  :root{
+    --dusk-1:#2b1055;
+    --dusk-2:#7597de;
+    --dusk-3:#f6a4b0;
+    --paper:#fdf8f3;
+    --ink:#2b2233;
+    --accent:#e8607a;
+    --accent-soft:#f7d9de;
+    --taskbar:#1c1330ee;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;
+    font-family:"Segoe UI",system-ui,-apple-system,sans-serif;
+    overflow:hidden;
+  }
+  body{
+    height:100vh;
+    background:
+      radial-gradient(ellipse at 70% 20%, rgba(255,255,255,0.25), transparent 45%),
+      linear-gradient(180deg, var(--dusk-1) 0%, var(--dusk-2) 55%, var(--dusk-3) 100%);
+    position:relative;
+  }
+ 
+  /* soft stars */
+  .stars{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+  .star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;opacity:.7;animation:twinkle 3s ease-in-out infinite;}
+  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}
+ 
+  /* Desktop icons */
+  .desktop-icons{
+    position:absolute; top:22px; left:22px; display:flex; flex-direction:column; gap:26px; z-index:2;
+  }
+  .icon{
+    width:74px; text-align:center; color:#fff; font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.6);
+    display:flex; flex-direction:column; align-items:center; gap:6px; cursor:default; user-select:none;
+  }
+  .icon-glyph{
+    width:42px;height:42px;border-radius:9px;
+    background:rgba(255,255,255,.14);
+    display:flex;align-items:center;justify-content:center;font-size:22px;
+    backdrop-filter:blur(2px);
+    transition:background .2s ease, transform .2s ease;
+  }
+  /* Read Me icon starts inactive-looking, becomes clickable later */
+  #readMeIcon{opacity:.55; cursor:default;}
+  #readMeIcon.active{opacity:1; cursor:pointer;}
+  #readMeIcon.active .icon-glyph:hover{background:rgba(255,255,255,.28); transform:translateY(-2px);}
+  #readMeIcon.pulse .icon-glyph{animation:pulseGlow 1.4s ease-in-out infinite;}
+  @keyframes pulseGlow{
+    0%,100%{box-shadow:0 0 0 0 rgba(232,96,122,.5);}
+    50%{box-shadow:0 0 0 8px rgba(232,96,122,0);}
+  }
+ 
+  /* Browser window */
+  .browser{
+    position:absolute;
+    top:8%; left:50%; transform:translateX(-50%);
+    width:min(760px, 88vw);
+    height:min(520px, 66vh);
+    background:var(--paper);
+    border-radius:12px;
+    box-shadow:0 30px 60px rgba(0,0,0,.45), 0 2px 0 rgba(255,255,255,.4) inset;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    z-index:3;
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .browser.closed{
+    opacity:0; transform:translateX(-50%) scale(.92); pointer-events:none;
+  }
+  .browser-topbar{
+    height:40px; background:#eee3da; display:flex; align-items:center; gap:8px; padding:0 12px;
+    border-bottom:1px solid #ddd0c4;
+    flex-shrink:0;
+  }
+  .dot{width:12px;height:12px;border-radius:50%;}
+  .dot.red{background:#ef6a5f; cursor:pointer;}
+  .dot.yellow{background:#f4bf4f;} .dot.green{background:#61c454;}
+  .browser-tab{
+    margin-left:14px; font-size:12px; color:#7a6a5c; display:flex; align-items:center; gap:6px;
+  }
+  .browser-addr{
+    height:36px; display:flex; align-items:center; gap:10px; padding:0 14px; background:#f4ede4; flex-shrink:0;
+    border-bottom:1px solid #e6dccf;
+  }
+  .browser-addr .pill{
+    flex:1; background:#fff; border-radius:20px; padding:6px 14px; font-size:12.5px; color:#8a7d6f;
+    border:1px solid #e6dccf;
+  }
+  .browser-body{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px;
+    background:linear-gradient(180deg,#fffdfb,#f7f1e9);
+  }
+  .search-logo{
+    font-size:34px; font-weight:700; letter-spacing:.5px;
+    background:linear-gradient(90deg,#e8607a,#7597de);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .search-box{
+    width:78%; max-width:420px; padding:12px 20px; border-radius:24px;
+    border:1px solid #e2d6c8; box-shadow:0 6px 18px rgba(0,0,0,.06);
+    font-size:14px; color:#5a4f45; background:#fff;
+  }
+  .search-actions{display:flex; gap:10px;}
+  .search-actions button{
+    padding:8px 16px; border-radius:6px; border:none; background:#f1e7db; color:#6b5d4f; font-size:13px; cursor:default;
+  }
+ 
+  /* Taskbar */
+  .taskbar{
+    position:absolute; left:0; right:0; bottom:0; height:52px;
+    background:var(--taskbar); backdrop-filter:blur(6px);
+    display:flex; align-items:center; gap:16px; padding:0 16px; z-index:5;
+    border-top:1px solid rgba(255,255,255,.08);
+  }
+  .start{
+    width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),#7597de);
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .taskbar .clock{margin-left:auto; color:#eee; font-size:13px; text-align:right; line-height:1.2;}
+ 
+  /* Modal overlay */
+  .overlay{
+    position:absolute; inset:0; background:rgba(20,10,30,.35); z-index:10;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .35s ease;
+  }
+  .overlay.show{opacity:1; pointer-events:auto;}
+ 
+  .dialog{
+    width:min(360px, 86vw);
+    background:var(--paper);
+    border-radius:14px;
+    box-shadow:0 25px 50px rgba(0,0,0,.4);
+    overflow:hidden;
+    transform:translateY(14px) scale(.96);
+    transition:transform .35s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .overlay.show .dialog{transform:translateY(0) scale(1);}
+  .dialog.shake{animation:shake .4s;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0)}
+    20%{transform:translateX(-8px)}
+    40%{transform:translateX(7px)}
+    60%{transform:translateX(-5px)}
+    80%{transform:translateX(4px)}
+  }
+  .dialog-title{
+    background:linear-gradient(90deg,var(--accent),#f19aa8);
+    color:#fff; font-size:13px; padding:9px 14px; display:flex; align-items:center; gap:8px;
+  }
+  .dialog-title.dark{background:linear-gradient(90deg,#3a1030,#7a1f3d);}
+  .dialog-title .x{margin-left:auto; opacity:.85; font-size:13px;}
+  .dialog-body{padding:26px 22px 22px; text-align:center;}
+  .dialog-emoji{font-size:34px; margin-bottom:8px;}
+  .dialog-text{font-size:17px; color:var(--ink); line-height:1.5; margin-bottom:22px;}
+  .dialog-final{font-size:16.5px;}
+  .dialog-buttons{display:flex; gap:12px; justify-content:center;}
+  .btn{
+    padding:9px 22px; border-radius:8px; border:none; font-size:14px; cursor:pointer;
+    font-weight:600; transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.95);}
+  .btn-yes{background:var(--accent); color:#fff; box-shadow:0 6px 16px rgba(232,96,122,.35);}
+  .btn-yes:hover{box-shadow:0 8px 20px rgba(232,96,122,.5);}
+  .btn-no{background:#eee2da; color:#7a6a5c;}
+  .btn-no:hover{background:#e5d6ca;}
+  .btn-dark{background:#7a1f3d; color:#fff; box-shadow:0 6px 16px rgba(122,31,61,.4);}
+  .btn-dark:hover{box-shadow:0 8px 20px rgba(122,31,61,.55);}
+ 
+  .hearts{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:9;}
+  .heart{position:absolute; top:-40px; font-size:20px; opacity:.9; animation:fall linear forwards;}
+  @keyframes fall{
+    to{ transform:translateY(115vh) rotate(30deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="stars" id="stars"></div>
+ 
+<div class="desktop-icons">
+  <div class="icon"><div class="icon-glyph">🗑️</div>Recycle Bin</div>
+  <div class="icon"><div class="icon-glyph">📁</div>Us</div>
+  <div class="icon" id="readMeIcon"><div class="icon-glyph">💌</div>Read Me</div>
+</div>
+ 
+<div class="browser" id="browserWindow">
+  <div class="browser-topbar">
+    <div class="dot red" id="closeBrowser"></div><div class="dot yellow"></div><div class="dot green"></div>
+    <div class="browser-tab">🔎 New Tab</div>
+  </div>
+  <div class="browser-addr"><div class="pill">🔒 www.searchly.com</div></div>
+  <div class="browser-body">
+    <div class="search-logo">searchly</div>
+    <input class="search-box" placeholder="Search the web...">
+    <div class="search-actions">
+      <button>Search</button>
+      <button>I'm Feeling Lucky</button>
+    </div>
+  </div>
+</div>
+ 
+<div class="taskbar">
+  <div class="start">❖</div>
+  <div class="clock" id="clock"></div>
+</div>
+ 
+<audio id="player" loop src="song.mp3"></audio>
+ 
+<div class="hearts" id="hearts"></div>
+ 
+<!-- Popup 1: I'm sorry -->
+<div class="overlay" id="overlaySorry">
+  <div class="dialog">
+    <div class="dialog-title">💬 message.exe <span class="x">✕</span></div>
+    <div class="dialog-body">
+      <div class="dialog-emoji">😔</div>
+      <div class="dialog-text">I'm sorry.</div>
+      <div class="dialog-buttons">
+        <button class="btn btn-yes" id="btnNext">Okay</button>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Popup 2: Will you forgive me -->
+<div class="overlay" id="overlayForgive">
+  <div class="dialog" id="forgiveDialog">
+    <div class="dialog-title">💬 message.exe <span class="x">✕</span></div>
+    <div class="dialog-body">
+      <div class="dialog-emoji">🥺</div>
+      <div class="dialog-text">Will you forgive me?</div>
+      <div class="dialog-buttons">
+        <button class="btn btn-yes" id="btnYes">Yes</button>
+        <button class="btn btn-no" id="btnNo">No</button>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Popup 3: Final message -->
+<div class="overlay" id="overlayFinal">
+  <div class="dialog">
+    <div class="dialog-title">💬 message.exe <span class="x">✕</span></div>
+    <div class="dialog-body">
+      <div class="dialog-emoji">❤️</div>
+      <div class="dialog-text dialog-final">I know it's my first strike, but I promise it will be my last, love.</div>
+      <div class="dialog-buttons">
+        <button class="btn btn-yes" id="btnClose">❤️</button>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- Popup 4: Read Me note -->
+<div class="overlay" id="overlayReadMe">
+  <div class="dialog">
+    <div class="dialog-title dark">💌 readme.txt <span class="x">✕</span></div>
+    <div class="dialog-body">
+      <div class="dialog-emoji">💗</div>
+      <div class="dialog-text">I need you to know something, and I need you to really sit with it: you are mine. Not in a small way — in a forever way, a dead-or-alive way, a there's-no-version-of-this-where-I-let-you-go way. I'm obsessed with you, unapologetically. Your laugh, your annoying habits, the way you argue with me — all of it, mine to keep. I love you past the point of being reasonable about it. So no, you're not going anywhere. I won't let you, and deep down, I don't think you want to.</div>
+      <div class="dialog-buttons">
+        <button class="btn btn-dark" id="btnCloseReadMe">💗</button>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<script>
+  // clock
+  function tick(){
+    const d = new Date();
+    document.getElementById('clock').innerHTML =
+      d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) + '<br>' +
+      d.toLocaleDateString([], {month:'short', day:'numeric'});
+  }
+  tick(); setInterval(tick, 1000);
+ 
+  // stars
+  const starsEl = document.getElementById('stars');
+  for(let i=0;i<40;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*55+'%';
+    s.style.animationDelay = (Math.random()*3)+'s';
+    starsEl.appendChild(s);
+  }
+ 
+  // music
+  const player = document.getElementById('player');
+  player.volume = 0.5;
+  function startMusic(){
+    player.play().catch(()=>{});
+    document.removeEventListener('click', startMusic);
+  }
+  document.addEventListener('click', startMusic);
+ 
+  // popup sequence
+  const overlaySorry = document.getElementById('overlaySorry');
+  const overlayForgive = document.getElementById('overlayForgive');
+  const overlayFinal = document.getElementById('overlayFinal');
+  const overlayReadMe = document.getElementById('overlayReadMe');
+  const forgiveDialog = document.getElementById('forgiveDialog');
+  const btnNext = document.getElementById('btnNext');
+  const btnYes = document.getElementById('btnYes');
+  const btnNo = document.getElementById('btnNo');
+  const btnClose = document.getElementById('btnClose');
+  const btnCloseReadMe = document.getElementById('btnCloseReadMe');
+  const readMeIcon = document.getElementById('readMeIcon');
+  const browserWindow = document.getElementById('browserWindow');
+  const closeBrowser = document.getElementById('closeBrowser');
+ 
+  let noCount = 0; // number of times "No" has been pressed
+ 
+  window.addEventListener('load', ()=>{
+    setTimeout(()=>{ overlaySorry.classList.add('show'); }, 1300);
+  });
+ 
+  btnNext.addEventListener('click', ()=>{
+    overlaySorry.classList.remove('show');
+    setTimeout(()=>{ overlayForgive.classList.add('show'); }, 250);
+  });
+ 
+  function showFinal(){
+    overlayForgive.classList.remove('show');
+    setTimeout(()=>{
+      overlayFinal.classList.add('show');
+      launchHearts();
+    }, 250);
+  }
+ 
+  btnYes.addEventListener('click', showFinal);
+ 
+  btnNo.addEventListener('click', ()=>{
+    noCount++;
+    forgiveDialog.classList.remove('shake');
+    void forgiveDialog.offsetWidth; // restart animation
+    forgiveDialog.classList.add('shake');
+ 
+    if(noCount >= 2){
+      // third appearance: both buttons turn into "Yes"
+      btnNo.textContent = 'Yes';
+      btnNo.classList.remove('btn-no');
+      btnNo.classList.add('btn-yes');
+      btnNo.onclick = showFinal; // overrides the "no" behavior from here on
+    }
+  });
+ 
+  // Closing the final message unlocks the desktop: the browser can be
+  // closed and the "Read Me" icon becomes interactive.
+  btnClose.addEventListener('click', ()=>{
+    overlayFinal.classList.remove('show');
+    readMeIcon.classList.add('active', 'pulse');
+  });
+ 
+  closeBrowser.addEventListener('click', ()=>{
+    browserWindow.classList.add('closed');
+  });
+ 
+  readMeIcon.addEventListener('click', ()=>{
+    if(!readMeIcon.classList.contains('active')) return;
+    readMeIcon.classList.remove('pulse');
+    overlayReadMe.classList.add('show');
+  });
+ 
+  btnCloseReadMe.addEventListener('click', ()=>{
+    overlayReadMe.classList.remove('show');
+  });
+ 
+  function launchHearts(){
+    const container = document.getElementById('hearts');
+    const glyphs = ['❤️','💕','💗','💖'];
+    for(let i=0;i<26;i++){
+      setTimeout(()=>{
+        const h = document.createElement('div');
+        h.className='heart';
+        h.textContent = glyphs[Math.floor(Math.random()*glyphs.length)];
+        h.style.left = Math.random()*100+'%';
+        h.style.fontSize = (14+Math.random()*18)+'px';
+        h.style.animationDuration = (3+Math.random()*2.5)+'s';
+        container.appendChild(h);
+        setTimeout(()=>h.remove(), 6000);
+      }, i*130);
+    }
+  }
+</script>
+</body>
+</html>
+ 
